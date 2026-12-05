@@ -6,6 +6,8 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css">
     <meta charset="UTF-8">
     <title>Amministrazione prodotti</title>
     <p>
@@ -54,6 +56,15 @@
                 <td><%= prezzo.bigDecimalValue().toPlainString() %> €</td>
                 <td><%= prodotto.getString("disponibilita") %></td>
                 <td>
+                    <form action="${pageContext.request.contextPath}/admin/modifica-prodotto"
+                          method="get">
+
+                        <input type="hidden"
+                               name="id"
+                               value="<%= prodotto.get("id") %>">
+
+                        <button type="submit" class="secondario">Modifica</button>
+                    </form>
                     <form action="${pageContext.request.contextPath}/admin/elimina-prodotto"
                           method="post">
 

@@ -1,6 +1,8 @@
 package com.example.jakartabackend;
 
 
+import com.example.jakartabackend.db.MongoDBConnection;
+import com.example.jakartabackend.xml.ProdottiXmlConverter;
 import com.mongodb.client.MongoDatabase;
 import org.bson.Document;
 import jakarta.servlet.ServletException;
@@ -14,7 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-@WebServlet("/prodotti.xml")
+@WebServlet
 public class ProdottiXmlServlet extends HttpServlet {
 
     @Override
@@ -42,7 +44,7 @@ public class ProdottiXmlServlet extends HttpServlet {
             return;
         }
 
-        MongoDatabase database = MongoDBConnection.getDatabase(); // ci posso accedere perche siamo nello stesso package
+        MongoDatabase database = MongoDBConnection.getDatabase();
 
         // Legge tutti i prodotti della categoria
         List<Document> prodotti = database.getCollection("prodotti")

@@ -3,6 +3,8 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css">
     <meta charset="UTF-8">
     <title>Login amministratore</title>
 </head>
@@ -10,10 +12,11 @@
 
     <h1>Login amministratore</h1>
 
-    <p>${errore}</p>
+    <p class="errore">${errore}</p>
 
     <form action="${pageContext.request.contextPath}/login"
-          method="post">
+          method="post"
+          class="scheda">
 
         <p>
             <label for="username">Username</label>

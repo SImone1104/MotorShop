@@ -1,5 +1,6 @@
 package com.example.jakartabackend;
 
+import com.example.jakartabackend.db.MongoDBConnection;
 import com.mongodb.client.MongoDatabase;
 import org.bson.Document;
 

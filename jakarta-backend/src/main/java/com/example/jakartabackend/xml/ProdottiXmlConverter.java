@@ -1,4 +1,4 @@
-package com.example.jakartabackend;
+package com.example.jakartabackend.xml;
 
 import org.bson.Document;
 import org.bson.types.Decimal128;

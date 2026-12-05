@@ -1,4 +1,4 @@
-package com.example.jakartabackend;
+package com.example.jakartabackend.db;
 
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
