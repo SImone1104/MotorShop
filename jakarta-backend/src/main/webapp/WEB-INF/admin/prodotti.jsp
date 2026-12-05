@@ -10,21 +10,24 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css">
     <meta charset="UTF-8">
     <title>Amministrazione prodotti</title>
-    <p>
-        <a href="${pageContext.request.contextPath}/admin/nuovo-prodotto">
-            Inserisci un prodotto
-        </a>
-    </p>
-    <form action="${pageContext.request.contextPath}/logout"
-          method="post">
 
-        <button type="submit">Logout</button>
-
-    </form>
 </head>
 <body>
 
     <h1>Amministrazione prodotti</h1>
+
+        <div class="barra-azioni">
+            <a href="${pageContext.request.contextPath}/admin/nuovo-prodotto">
+                Inserisci un prodotto
+            </a>
+
+        <form action="${pageContext.request.contextPath}/logout"
+              method="post">
+
+            <button type="submit">Logout</button>
+
+        </form>
+        </div>
 
     <table>
         <thead>

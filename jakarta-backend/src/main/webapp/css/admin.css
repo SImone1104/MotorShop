@@ -94,7 +94,15 @@ button:hover {
 .secondario:hover {
     background-color: #0f2a4a;
 }
+.barra-azioni {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
 
+.barra-azioni form {
+    margin: 0;
+}
 /* Elenco prodotti */
 table {
     width: 100%;

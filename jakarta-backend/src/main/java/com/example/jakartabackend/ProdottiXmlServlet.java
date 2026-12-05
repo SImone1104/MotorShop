@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-@WebServlet
+@WebServlet("/prodotti-xml")
 public class ProdottiXmlServlet extends HttpServlet {
 
     @Override
