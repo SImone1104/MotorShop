@@ -21,7 +21,7 @@ public class LoginServlet extends HttpServlet {
 
     @Override
     public void init() throws ServletException {
-        String percorso = System.getProperty("motorshop.config"); //glielo abbiamo indicato nelle VM options di Tomcat, ovvero quella proprieta contiene il percorso con il file delle proprieta
+        String percorso = getServletContext().getInitParameter("motorshop.config"); // non event perche qua e servlet mentre in mongodb connection e un listener
 
         Properties config = new Properties(); //una classe java che conserva coppie key-value come quelle presenti nel file .properties
 

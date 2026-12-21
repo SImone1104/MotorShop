@@ -23,7 +23,7 @@ public class MongoDBConnection implements ServletContextListener {
     public void contextInitialized(ServletContextEvent event) { //TomCat lo chiama all avvio dell' applicazione grazie a WebListenere e Destroyed quando si arresta
 
         Properties config = new Properties();
-        String percorso = System.getProperty("motorshop.config");
+        String percorso = event.getServletContext().getInitParameter("motorshop.config");
 
         try (InputStream input =
                      Files.newInputStream(Paths.get(percorso))) {
