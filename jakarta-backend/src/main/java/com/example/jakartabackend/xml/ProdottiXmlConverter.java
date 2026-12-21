@@ -1,8 +1,6 @@
 package com.example.jakartabackend.xml;
 
-import org.bson.Document;
-import org.bson.types.Decimal128;
-
+import  com.example.jakartabackend.mvc.Prodotto;
 import javax.xml.stream.XMLOutputFactory;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamWriter;
@@ -12,7 +10,7 @@ import java.util.List;
 
 public class ProdottiXmlConverter {
 
-    public String converti(String categoria, List<Document> prodotti)
+    public String converti(String categoria, List<Prodotto> prodotti)
             throws XMLStreamException {
 
         StringWriter risultato = new StringWriter();
@@ -26,7 +24,7 @@ public class ProdottiXmlConverter {
         xml.writeStartElement("prodotti");
         xml.writeAttribute("categoria", categoria);
 
-        for (Document prodotto : prodotti) {
+        for (Prodotto prodotto : prodotti) {
 
             // Apre il singolo prodotto
             xml.writeStartElement("prodotto");
@@ -34,45 +32,43 @@ public class ProdottiXmlConverter {
 
             // Identificativo
             xml.writeStartElement("id");
-            xml.writeCharacters(prodotto.get("id").toString());
+            xml.writeCharacters(String.valueOf(prodotto.getId()));
             xml.writeEndElement();
 
 
             // Nome
             xml.writeStartElement("nome");
-            xml.writeCharacters(prodotto.getString("nome"));
+            xml.writeCharacters(prodotto.getNome());
             xml.writeEndElement();
 
 
             // Descrizione
             xml.writeStartElement("descrizione");
-            xml.writeCharacters(prodotto.getString("descrizione"));
+            xml.writeCharacters(prodotto.getDescrizione());
             xml.writeEndElement();
 
 
-            // Prezzo: converte Decimal128 in testo decimale
-            Decimal128 prezzo = prodotto.get("prezzo", Decimal128.class);
 
             xml.writeStartElement("prezzo");
-            xml.writeCharacters(prezzo.bigDecimalValue().toPlainString());
+            xml.writeCharacters(prodotto.getPrezzo().toPlainString()); //anzichè to string per la notazione scientifica
             xml.writeEndElement();
 
 
             // Marca
             xml.writeStartElement("marca");
-            xml.writeCharacters(prodotto.getString("marca"));
+            xml.writeCharacters(prodotto.getMarca());
             xml.writeEndElement();
 
 
             // Percorso dell'immagine
             xml.writeStartElement("immagine");
-            xml.writeCharacters(prodotto.getString("immagine"));
+            xml.writeCharacters(prodotto.getImmagine());
             xml.writeEndElement();
 
 
             // Disponibilità
             xml.writeStartElement("disponibilita");
-            xml.writeCharacters(prodotto.getString("disponibilita"));
+            xml.writeCharacters(prodotto.getDisponibilita());
             xml.writeEndElement();
 
 

@@ -1,8 +1,7 @@
 package com.example.jakartabackend;
 
-import com.example.jakartabackend.db.MongoDBConnection;
-import com.mongodb.client.MongoDatabase;
-import org.bson.Document;
+import com.example.jakartabackend.mvc.Prodotto;
+import com.example.jakartabackend.service.ProdottoService;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -11,11 +10,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
 @WebServlet("/admin/prodotti")
 public class AdminProdottiServlet extends HttpServlet {
+
+    private final ProdottoService servizio = new ProdottoService();
 
     @Override
     protected void doGet(HttpServletRequest request,
@@ -36,12 +36,7 @@ public class AdminProdottiServlet extends HttpServlet {
             return;
         }
 
-        MongoDatabase database = MongoDBConnection.getDatabase();
-        // Recupera tutti i prodotti, ordinati per ID
-        List<Document> prodotti = database.getCollection("prodotti")
-                .find()
-                .sort(new Document("id", 1))
-                .into(new ArrayList<Document>());
+        List<Prodotto> prodotti= servizio.trovaTutti();
 
         // Passa i risultati alla JSP
         request.setAttribute("prodotti", prodotti);

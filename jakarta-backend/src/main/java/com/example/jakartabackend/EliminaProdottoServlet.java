@@ -1,8 +1,6 @@
 package com.example.jakartabackend;
 
-import com.example.jakartabackend.db.MongoDBConnection;
-import com.mongodb.client.MongoDatabase;
-import org.bson.Document;
+import com.example.jakartabackend.service.ProdottoService;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import java.io.IOException;
@@ -10,6 +8,8 @@ import java.io.IOException;
 
 @WebServlet("/admin/elimina-prodotto")
 public class EliminaProdottoServlet extends HttpServlet {
+
+    private final ProdottoService servizio = new ProdottoService();
 
     @Override
     protected void doPost(HttpServletRequest request,
@@ -33,11 +33,7 @@ public class EliminaProdottoServlet extends HttpServlet {
             // Legge l'identificativo inviato dal form
             int id = Integer.parseInt(request.getParameter("id"));
 
-            MongoDatabase database = MongoDBConnection.getDatabase();
-
-            // Elimina il documento con quell'identificativo
-            database.getCollection("prodotti")
-                    .deleteOne(new Document("id", id));
+            servizio.elimina(id);
 
         } catch (NumberFormatException e) {
             response.sendError(

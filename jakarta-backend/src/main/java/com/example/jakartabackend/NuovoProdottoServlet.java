@@ -1,18 +1,18 @@
 package com.example.jakartabackend;
 
-import com.example.jakartabackend.db.MongoDBConnection;
-import com.mongodb.MongoWriteException;
-import com.mongodb.client.MongoDatabase;
-import org.bson.Document;
-import org.bson.types.Decimal128;
+import com.example.jakartabackend.mvc.Prodotto;
+import com.example.jakartabackend.service.ProdottoService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import java.io.IOException;
+import java.math.BigDecimal;
 
 
 @WebServlet("/admin/nuovo-prodotto")
 public class NuovoProdottoServlet extends HttpServlet {
+
+    private final ProdottoService servizio = new ProdottoService();
 
 
     @Override
@@ -58,50 +58,31 @@ public class NuovoProdottoServlet extends HttpServlet {
         }
 
         try {
-            // Legge e converte i parametri numerici
-            int id = Integer.parseInt(request.getParameter("id"));
+            Prodotto prodotto = new Prodotto();
+            prodotto.setId(Integer.parseInt(request.getParameter("id")));
+            prodotto.setNome(request.getParameter("nome"));
+            prodotto.setCategoria(request.getParameter("categoria"));
+            prodotto.setDescrizione(request.getParameter("descrizione"));
 
-            Decimal128 prezzo = Decimal128.parse(
-                    request.getParameter("prezzo")
-            );
+            String prezzo = request.getParameter("prezzo");
+            if (prezzo == null) {
+                throw new IllegalArgumentException("Prezzo mancante");
+            }
+            prodotto.setPrezzo(new BigDecimal(prezzo));
 
-            // Costruisce il documento con i parametri del form
-            Document prodotto = new Document("id", id)
-                    .append("nome", request.getParameter("nome"))
-                    .append("categoria", request.getParameter("categoria"))
-                    .append("descrizione", request.getParameter("descrizione"))
-                    .append("prezzo", prezzo)
-                    .append("marca", request.getParameter("marca"))
-                    .append("immagine", request.getParameter("immagine"))
-                    .append("disponibilita",
-                            request.getParameter("disponibilita"));
+            prodotto.setMarca(request.getParameter("marca"));
+            prodotto.setImmagine(request.getParameter("immagine"));
+            prodotto.setDisponibilita(request.getParameter("disponibilita"));
 
-            // Inserisce il documento in MongoDB
-            MongoDatabase database = MongoDBConnection.getDatabase();
-
-            database.getCollection("prodotti").insertOne(prodotto);
-
-            // Torna all'elenco aggiornato
-            response.sendRedirect(
-                    request.getContextPath() + "/admin/prodotti"
-            );
-            return;
-
-        } catch (IllegalArgumentException | ArithmeticException e) {
-            request.setAttribute(
-                    "errore", "Inserisci un ID intero e un prezzo numerico valido."
-            );
-
-        } catch (MongoWriteException e) {
-            if (e.getError().getCode() != 11000) { //segnala il rifiuto di scrittura a causa di duplicato per id
-                throw new ServletException(e);
+            if (servizio.inserisci(prodotto)) {
+                response.sendRedirect(request.getContextPath() + "/admin/prodotti");
+                return;
             }
 
-            request.setAttribute(
-                    "errore", "Esiste già un prodotto con questo ID."
-            );
+            request.setAttribute("errore", "Esiste già un prodotto con questo ID.");
+        } catch (IllegalArgumentException | ArithmeticException e) {
+            request.setAttribute("errore", "Controlla ID, prezzo, categoria e disponibilità.");
         }
-
         // Mostra il form con l'eventuale errore
         request.getRequestDispatcher(
                 "/WEB-INF/admin/nuovo-prodotto.jsp"

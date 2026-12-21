@@ -1,5 +1,6 @@
 package com.example.jakartabackend;
 
+import com.example.jakartabackend.service.ProdottoService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -15,6 +16,8 @@ import java.util.Properties;
 
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
+
+    private final ProdottoService servizio = new ProdottoService();
 
     private String adminUsername;
     private String adminPassword;

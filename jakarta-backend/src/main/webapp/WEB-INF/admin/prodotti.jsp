@@ -1,7 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ page import="java.util.List" %>
-<%@ page import="org.bson.Document" %>
-<%@ page import="org.bson.types.Decimal128" %>
+<%@ page import="com.example.jakartabackend.mvc.Prodotto" %>
 
 <!DOCTYPE html>
 <html lang="it">
@@ -43,28 +42,26 @@
 
         <tbody>
             <%
-                List<Document> prodotti =
-                    (List<Document>) request.getAttribute("prodotti");
+                List<Prodotto> prodotti =
+                    (List<Prodotto>) request.getAttribute("prodotti");
 
-                for (Document prodotto : prodotti) {
+                for (Prodotto prodotto : prodotti) {
 
-                    Decimal128 prezzo =
-                        prodotto.get("prezzo", Decimal128.class);
             %>
 
             <tr>
-                <td><%= prodotto.get("id") %></td>
-                <td><%= prodotto.getString("nome") %></td>
-                <td><%= prodotto.getString("categoria") %></td>
-                <td><%= prezzo.bigDecimalValue().toPlainString() %> €</td>
-                <td><%= prodotto.getString("disponibilita") %></td>
+                <td><%= prodotto.getId() %></td>
+                <td><%= prodotto.getNome() %></td>
+                <td><%= prodotto.getCategoria() %></td>
+                <td><%= prodotto.getPrezzo() %> €</td>
+                <td><%= prodotto.getDisponibilita() %></td>
                 <td>
                     <form action="${pageContext.request.contextPath}/admin/modifica-prodotto"
                           method="get">
 
                         <input type="hidden"
                                name="id"
-                               value="<%= prodotto.get("id") %>">
+                               value="<%= prodotto.getId() %>">
 
                         <button type="submit" class="secondario">Modifica</button>
                     </form>
@@ -73,7 +70,7 @@
 
                         <input type="hidden"
                                name="id"
-                               value="<%= prodotto.get("id") %>">
+                               value="<%= prodotto.getId() %>">
 
                         <button type="submit">Elimina</button>
                     </form>
