@@ -94,7 +94,6 @@ public class CatalogoClient {
         if (dati.size() != 4) {
             throw new XMLStreamException("Dati prodotto incompleti");
         }
-
         return dati;
     }
 

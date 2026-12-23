@@ -63,8 +63,14 @@ public class ProdottoRepository {
         ).getMatchedCount() == 1;
     }
 
+    // Imposta il prodotto come esaurito
     public void elimina(int id) {
-        collezione().deleteOne(new Document("id", id));
+
+        collezione().updateOne(
+                new Document("id", id),
+                new Document("$set",
+                        new Document("disponibilita", "Esaurito"))
+        );
     }
 
     private Prodotto leggiProdotto(Document documento) {

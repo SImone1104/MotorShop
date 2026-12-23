@@ -16,6 +16,7 @@ import java.util.Optional;
 import com.example.motorshop.dto.RiepilogoOrdine;
 import java.util.ArrayList;
 import com.example.motorshop.dto.ElementoCarrello;
+import java.util.Map;
 
 import static com.example.motorshop.service.CarrelloService.UTENTE_ID;
 
@@ -38,8 +39,9 @@ public class OrdineService {
         this.catalogo = catalogo;
     }
 
-    @Transactional(rollbackFor = XMLStreamException.class) //permette di gestire queste 3 operazioni all'interno di un'unica transazione
-    public Long checkout() throws XMLStreamException {
+    @Transactional(rollbackFor = XMLStreamException.class,noRollbackFor = ProdottiEsauritiException.class)//Normalmente, quando lanciamo una RuntimeException, Spring esegue il rollback della transazione, annullando anche la rimozione
+    public Long checkout(Map<Integer, BigDecimal> prezziVisti)
+            throws XMLStreamException {
 
         // Recupera il carrello dell'utente
         List<Carrello> righe =
@@ -56,10 +58,23 @@ public class OrdineService {
 
         BigDecimal totale = BigDecimal.ZERO;
 
+        List<String> esauriti = new ArrayList<>();
+        List<String> prezziCambiati = new ArrayList<>();
+
         for (Carrello riga : righe) {
 
             // Recupera i dati aggiornati da Jakarta
             var dati = catalogo.datiProdotto(riga.getProdottoId());
+
+            // Rimuove automaticamente i prodotti esauriti
+            if ("Esaurito".equalsIgnoreCase(dati.get("disponibilita"))) {
+
+                carrello.delete(riga);
+
+                esauriti.add(dati.get("nome"));
+
+                continue;
+            }
 
             // Controlla la disponibilità
             if (!"Disponibile".equalsIgnoreCase(
@@ -71,7 +86,17 @@ public class OrdineService {
             }
 
             // Calcola il prezzo parziale
-            BigDecimal prezzo = new BigDecimal(dati.get("prezzo"));
+            BigDecimal prezzo = new BigDecimal(dati.get("prezzo")); //quello istantaneo al momento del checkout
+            // Recupera il prezzo visualizzato dall'utente
+            BigDecimal prezzoVisto = prezziVisti.get(riga.getProdottoId()); //quello precendente
+
+            // Confronta il prezzo visualizzato con quello aggiornato
+            if (prezzoVisto == null || prezzo.compareTo(prezzoVisto) != 0) {
+
+                prezziCambiati.add(dati.get("nome"));
+
+                continue;
+            }
 
             BigDecimal subtotale = prezzo.multiply(
                     BigDecimal.valueOf(riga.getQuantita())
@@ -90,6 +115,30 @@ public class OrdineService {
 
             // Associa il dettaglio all'ordine
             ordine.aggiungiDettaglio(d);
+        }
+        String avvisoPrezzi = "";
+
+        if (!prezziCambiati.isEmpty()) {
+
+            avvisoPrezzi = "Prezzi cambiati per "
+                    + String.join(", ", prezziCambiati) + ". ";
+        }
+        // Sono stati rimossi prodotti esauriti
+        if (!esauriti.isEmpty()) {
+
+            throw new ProdottiEsauritiException(
+                    "Rimossi dal carrello perché esauriti: "
+                            + String.join(", ", esauriti)
+                            + ". " + avvisoPrezzi
+                            + "Ordine non effettuato. Controlla il carrello."
+            );
+        }
+        // Sono cambiati solamente i prezzi
+        if (!prezziCambiati.isEmpty()) {
+
+            throw new CheckoutException(
+                    avvisoPrezzi + "Controlla il carrello e conferma di nuovo."
+            );
         }
 
         // Completa l'ordine
@@ -170,6 +219,13 @@ public class OrdineService {
     public static class CheckoutException extends RuntimeException {
 
         public CheckoutException(String messaggio) {
+            super(messaggio);
+        }
+    }
+    public static class ProdottiEsauritiException
+            extends CheckoutException {
+
+        public ProdottiEsauritiException(String messaggio) {
             super(messaggio);
         }
     }

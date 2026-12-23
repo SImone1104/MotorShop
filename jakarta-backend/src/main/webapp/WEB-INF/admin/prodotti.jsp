@@ -72,7 +72,7 @@
                                name="id"
                                value="<%= prodotto.getId() %>">
 
-                        <button type="submit">Elimina</button>
+                        <button type="submit">Segna come esaurito</button>
                     </form>
                 </td>
             </tr>

@@ -17,14 +17,25 @@ $(document).ready(function() {
 
         $('#btnCheckout').text('Invio ordine...');
 
+        // Costruisce le coppie ID prodotto e prezzo visualizzato
+        const prezziVisti = {};
+
+        articoliCarrello.forEach(function(articolo) {
+
+            prezziVisti[articolo.id] = articolo.prezzoUnitario;
+        });
+
         $.ajax({
 
             type: "POST",
             url: "/ordini/checkout",
 
+            contentType: "application/json",
+            data: JSON.stringify(prezziVisti),
+
             success: function(id) {
 
-                window.location.replace("/ordini/conferma/" + id); //seconda req http get
+                window.location.replace("/ordini/conferma/" + id);
             },
 
             error: function(xhr) {
@@ -33,13 +44,20 @@ $(document).ready(function() {
 
                 $('#btnCheckout').text("Procedi all'ordine");
 
-                if (xhr.status === 409 || xhr.status === 502) {
+                if (xhr.status === 409) {
+
+                    alert(xhr.responseText);
+
+                    // Ricarica il carrello con i prezzi aggiornati
+                    window.location.reload();
+
+                } else if (xhr.status === 502) {
 
                     alert(xhr.responseText);
 
                 } else {
 
-                    alert("Conferma non ricevuta. Controlla il carrello prima di riprovare.");
+                    alert("Conferma non ricevuta. Controlla il carrello.");
                 }
             }
         });

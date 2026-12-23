@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.reactive.function.client.WebClientException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
+import java.math.BigDecimal;
+import java.util.Map;
 
 import javax.xml.stream.XMLStreamException;
 
@@ -24,12 +26,14 @@ public class OrdineController {
     }
 
     // Effettua il checkout
+    // Effettua il checkout
     @PostMapping("/checkout")
-    public ResponseEntity<Long> checkout()
+    public ResponseEntity<Long> checkout(
+            @RequestBody Map<Integer, BigDecimal> prezziVisti)
             throws XMLStreamException {
 
         return ResponseEntity.status(201)
-                .body(service.checkout());
+                .body(service.checkout(prezziVisti));
     }
 
     // Visualizza la pagina di conferma
