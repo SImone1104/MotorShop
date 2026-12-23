@@ -5,6 +5,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.reactive.function.client.WebClientException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import com.example.motorshop.xml.CarrelloXmlConverter;
+import java.util.NoSuchElementException;
 
 import javax.xml.stream.XMLStreamException;
 
@@ -41,8 +43,46 @@ public class CarrelloController {
         return service.quantita();
     }
 
+    @GetMapping(produces = "application/xml")
+    public String visualizza() throws XMLStreamException {
+
+        return CarrelloXmlConverter.converti(
+                service.visualizza()
+        );
+    }
+
+    @PutMapping("/modifica")
+    public ResponseEntity<Void> modifica(
+            @RequestParam("id") Integer id,
+            @RequestParam("quantita") Integer quantita)
+            throws XMLStreamException {
+
+        if (id <= 0 || quantita < 1) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        if (!service.modificaQuantita(id, quantita)) {
+            return ResponseEntity.status(409).build();
+        }
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/rimuovi")
+    public ResponseEntity<Void> rimuovi(
+            @RequestParam("id") Integer id) {
+
+        if (id <= 0) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        service.rimuovi(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
     // Prodotto inesistente
-    @ExceptionHandler(WebClientResponseException.NotFound.class)
+    @ExceptionHandler({WebClientResponseException.NotFound.class, NoSuchElementException.class})
     public ResponseEntity<Void> prodottoAssente() {
         return ResponseEntity.notFound().build();
     }

@@ -8,6 +8,8 @@ import org.springframework.web.reactive.function.client.WebClient;
 import javax.xml.stream.XMLStreamException;
 import java.io.StringReader;
 import org.springframework.util.xml.StaxUtils;
+import java.util.Map;
+import java.util.HashMap;
 
 import java.time.Duration;
 
@@ -54,13 +56,16 @@ public class CatalogoClient {
                 .block(Duration.ofSeconds(10));
     }
 
-    public boolean disponibile(Integer id) throws XMLStreamException {
+    public Map<String, String> datiProdotto(Integer id)
+            throws XMLStreamException {
 
         String xml = prodotto(id);
 
         if (xml == null) {
             throw new XMLStreamException("Risposta vuota");
         }
+
+        Map<String, String> dati = new HashMap<>();
 
         var reader = StaxUtils.createDefensiveInputFactory()
                 .createXMLStreamReader(new StringReader(xml));
@@ -70,23 +75,34 @@ public class CatalogoClient {
 
                 reader.next();
 
-                if (reader.isStartElement()
-                        && reader.getLocalName().equals("disponibilita")) {
+                if (!reader.isStartElement()) {
+                    continue;
+                }
 
-                    String disponibilita = reader.getElementText().trim();
+                String tag = reader.getLocalName();
 
-                    if (disponibilita.equalsIgnoreCase("Disponibile")) {
-                        return true;
-                    } else {
-                        return false;
-                    }
+                switch (tag) {
+                    case "nome", "prezzo", "immagine", "disponibilita" ->
+                            dati.put(tag, reader.getElementText().trim());
                 }
             }
-
-            throw new XMLStreamException("Disponibilità mancante");
 
         } finally {
             reader.close();
         }
+
+        if (dati.size() != 4) {
+            throw new XMLStreamException("Dati prodotto incompleti");
+        }
+
+        return dati;
+    }
+
+    public boolean disponibile(Integer id)
+            throws XMLStreamException {
+
+        return "Disponibile".equalsIgnoreCase(
+                datiProdotto(id).get("disponibilita")
+        );
     }
 }

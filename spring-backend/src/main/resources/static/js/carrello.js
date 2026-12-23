@@ -24,7 +24,7 @@ $(document).ready(function() {
 function caricaCarrelloXML() {
     $.ajax({
         type: "GET",
-        url: "xml/carrello.xml",
+        url: "/carrello",
         dataType: "xml",
         success: function(xml) {
             articoliCarrello = [];
@@ -40,13 +40,15 @@ function caricaCarrelloXML() {
                     immagine: $el.find('immagine').text().trim()
                 });
             });
-
+            $('#loadingCart').hide();
             // 3. Genera l'HTML e calcola i totali
             renderCarrello();
         },
         error: function(xhr, status, error) {
-            console.error("Errore nel caricamento del file XML del carrello:", error);
-            $('#cartContainer').html('<p style="color: #f87171;">Impossibile caricare i dati del carrello.</p>');
+
+            console.error("Errore caricamento carrello:", error);
+
+            $('#loadingCart').text("Impossibile caricare il carrello.");
         }
     });
 }
@@ -114,12 +116,11 @@ function renderCarrello() {
  * Modifica la quantità tramite pulsanti + e - (Requisito 4.3)
  */
 function modificaQuantita(index, variazione) {
-    const nuovaQuantita = articoliCarrello[index].quantita + variazione;
 
-    if (nuovaQuantita >= 1) {
-        articoliCarrello[index].quantita = nuovaQuantita;
-        alert("La quantità del prodotto '" + articoliCarrello[index].nome + "' è stata aggiornata a " + nuovaQuantita + ".");
-        renderCarrello(); // Ricalcola i totali lato client
+    const nuova = articoliCarrello[index].quantita + variazione;
+
+    if (nuova >= 1) {
+        impostaQuantita(index, nuova);
     }
 }
 
@@ -127,30 +128,81 @@ function modificaQuantita(index, variazione) {
  * Imposta la quantità direttamente dal campo di input numerico (Requisito 4.3)
  */
 function impostaQuantita(index, valore) {
-    const nuovaQuantita = parseInt(valore);
 
-    if (!isNaN(nuovaQuantita) && nuovaQuantita >= 1) {
-        articoliCarrello[index].quantita = nuovaQuantita;
-        alert("La quantità del prodotto '" + articoliCarrello[index].nome + "' è stata aggiornata a " + nuovaQuantita + ".");
-        renderCarrello(); // Ricalcola i totali lato client
-    } else {
-        // Ripristina valore se non valido
-        $(`#qty-input-${index}`).val(articoliCarrello[index].quantita);
+    const prodotto = articoliCarrello[index];
+    const quantita = Number(valore);
+
+    if (!Number.isInteger(quantita) || quantita < 1) {
+
+        alert("Inserisci una quantità intera maggiore di zero.");
+        renderCarrello();
+        return;
     }
+
+    const parametri = $.param({
+        id: prodotto.id,
+        quantita: quantita
+    });
+
+    aggiornaCarrello("PUT", "/carrello/modifica?" + parametri,
+        function() {
+
+            prodotto.quantita = quantita;
+
+            alert("Quantità aggiornata a " + quantita + ".");
+        }
+    );
 }
 
 /**
  * Rimuove un prodotto dal carrello (Requisito 4.4)
  */
 function rimuoviProdotto(index) {
-    const nomeProdotto = articoliCarrello[index].nome;
 
-    // Mostra l'alert obbligatorio come da specifica
-    alert("Il prodotto '" + nomeProdotto + "' è stato rimosso dal carrello.");
+    const prodotto = articoliCarrello[index];
 
-    // Rimuove l'elemento dall'array in memoria
-    articoliCarrello.splice(index, 1);//rimuove 1 solo elemento (non la quantita!!)
+    const parametri = $.param({
+        id: prodotto.id
+    });
 
-    // Ridisegna la pagina aggiornando immediatamente l'interfaccia e i totali
-    renderCarrello();
+    aggiornaCarrello("DELETE", "/carrello/rimuovi?" + parametri,
+        function() {
+
+            articoliCarrello.splice(index, 1);
+
+            alert(prodotto.nome + " rimosso dal carrello.");
+        }
+    );
+}
+function aggiornaCarrello(metodo, url, alSuccesso) {
+
+    // Evita modifiche contemporanee durante la richiesta
+    $('#cartContainer :input, #btnCheckout').prop('disabled', true);
+
+    $.ajax({
+        type: metodo,
+        url: url,
+
+        success: alSuccesso,
+
+        error: function(xhr) {
+
+            if (xhr.status === 409) {
+                alert("Prodotto esaurito. Non puoi aumentare la quantità.");
+
+            } else if (xhr.status === 404) {
+                alert("Prodotto non trovato. Ricarica il carrello.");
+
+            } else {
+                alert("Impossibile aggiornare il carrello. Riprova.");
+            }
+        },
+
+        complete: function() {
+
+            renderCarrello();
+
+            $('#btnCheckout').prop('disabled', false);
+        }
+    });
 }
