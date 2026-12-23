@@ -497,6 +497,34 @@ select:focus {
     font-size: 18px;
     font-weight: bold;
 }
+/* Storico ordini */
+
+.tabella-ordini {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    margin: 25px 0;
+}
+
+.tabella-ordini th {
+    background-color: #163b65;
+    color: white;
+    padding: 15px;
+    text-align: left;
+}
+
+.tabella-ordini td {
+    padding: 15px;
+    border-bottom: 1px solid #c5d0dc;
+}
+
+.tabella-ordini tbody:hover {
+    background-color: #f0f4f8;
+}
+
+.dettagli-ordine {
+    background-color: #f0f4f8;
+}
 
 /* --------------------------------------------------------------------------
    Piè di Pagina (Footer)

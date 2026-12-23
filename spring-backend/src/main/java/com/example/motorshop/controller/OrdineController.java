@@ -45,6 +45,14 @@ public class OrdineController {
 
         return "conferma";
     }
+    // Visualizza lo storico degli ordini
+    @GetMapping
+    public String storico(Model model) {
+
+        model.addAttribute("ordini", service.storico());
+
+        return "ordini";
+    }
 
     // Carrello vuoto o prodotto esaurito
     @ExceptionHandler(OrdineService.CheckoutException.class)

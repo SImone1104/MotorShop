@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>MotorShop - I miei ordini</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a href="/index.html">
+        <img src="/immagini/logo.jpg"
+             alt="MotorShop"
+             class="logo-img">
+    </a>
+
+    <nav class="menu">
+        <a href="/index.html">Catalogo</a>
+        <a href="/carrello.html">Carrello</a>
+    </nav>
+
+</header>
+
+<main class="cart-page">
+
+    <h1>I miei ordini</h1>
+
+    <p th:if="${ordini.isEmpty()}">
+        Non hai ancora effettuato ordini.
+    </p>
+
+    <table class="tabella-ordini"
+           th:unless="${ordini.isEmpty()}">
+
+        <thead>
+        <tr>
+            <th>Numero ordine</th>
+            <th>Data</th>
+            <th>Totale</th>
+            <th>Azioni</th>
+        </tr>
+        </thead>
+
+        <tbody th:each="ordine : ${ordini}">
+
+        <tr>
+            <td th:text="${ordine.id}"></td>
+
+            <td th:text="${#temporals.format(
+                    ordine.dataOrdine, 'dd/MM/yyyy HH:mm')}">
+            </td>
+
+            <td th:text="${ordine.totale} + ' €'"></td>
+
+            <td>
+                <button type="button"
+                        class="btn btn-dettagli"
+                        th:attr="data-id=${ordine.id}">
+                    Visualizza dettagli
+                </button>
+            </td>
+        </tr>
+
+        <!-- Riga nascosta destinata ai dettagli -->
+        <tr class="dettagli-ordine" hidden>
+            <td colspan="4"></td>
+        </tr>
+
+        </tbody>
+
+    </table>
+
+    <a class="btn" href="/index.html">
+        Torna al catalogo
+    </a>
+
+</main>
+
+</body>
+</html>

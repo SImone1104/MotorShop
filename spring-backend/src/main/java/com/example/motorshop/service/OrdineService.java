@@ -13,6 +13,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import com.example.motorshop.dto.RiepilogoOrdine;
+import java.util.ArrayList;
 
 import static com.example.motorshop.service.CarrelloService.UTENTE_ID;
 
@@ -111,6 +113,27 @@ public class OrdineService {
                         ordine.getId(),
                         ordine.getTotale()
                 ));
+    }
+    // Recupera lo storico degli ordini dell'utente corrente
+    public List<RiepilogoOrdine> storico() {
+
+        List<Ordine> ordiniUtente =
+                ordini.findAllByUtenteIdOrderByDataOrdineDesc(UTENTE_ID);
+
+        List<RiepilogoOrdine> risultato = new ArrayList<>();
+
+        for (Ordine ordine : ordiniUtente) {
+
+            RiepilogoOrdine riepilogo = new RiepilogoOrdine(
+                    ordine.getId(),
+                    ordine.getDataOrdine(),
+                    ordine.getTotale()
+            );
+
+            risultato.add(riepilogo);
+        }
+
+        return risultato;
     }
 
     // Eccezione per carrello vuoto o prodotto esaurito
