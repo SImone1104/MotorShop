@@ -2,6 +2,7 @@ package com.example.motorshop.controller;
 
 import com.example.motorshop.service.OrdineService;
 
+import com.example.motorshop.xml.CarrelloXmlConverter;
 import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -52,6 +53,22 @@ public class OrdineController {
         model.addAttribute("ordini", service.storico());
 
         return "ordini";
+    }
+    // Restituisce i dettagli di un ordine in formato XML
+    @GetMapping(value = "/{id}/dettagli",
+            produces = "application/xml")
+    @ResponseBody //controller misto, capace di gestire sia il rendering lato server sia le richieste AJAX.
+    public String dettagli(@PathVariable("id") Long id)
+            throws XMLStreamException {
+
+        // Recupera i prodotti appartenenti all'ordine
+        var elementi = service.dettagliOrdine(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND
+                ));
+
+        // Converte i prodotti in XML
+        return CarrelloXmlConverter.converti(elementi);
     }
 
     // Carrello vuoto o prodotto esaurito

@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 import com.example.motorshop.dto.RiepilogoOrdine;
 import java.util.ArrayList;
+import com.example.motorshop.dto.ElementoCarrello;
 
 import static com.example.motorshop.service.CarrelloService.UTENTE_ID;
 
@@ -134,6 +135,35 @@ public class OrdineService {
         }
 
         return risultato;
+    }
+    // Recupera i prodotti appartenenti a un ordine
+    @Transactional(readOnly = true) //La relazione @OneToMany utilizza di default il caricamento LAZY, solo dopo ordine.get().getDettagli();
+    public Optional<List<ElementoCarrello>> dettagliOrdine(Long id) {
+
+        // Recupera l'ordine dell'utente corrente
+        var ordine = ordini.findByIdAndUtenteId(id, UTENTE_ID);
+
+        if (ordine.isEmpty()) {
+            return Optional.empty();
+        }
+
+        List<ElementoCarrello> risultato = new ArrayList<>();
+
+        // Recupera i dettagli tramite la relazione OneToMany
+        for (DettaglioOrdine d : ordine.get().getDettagli()) {
+
+            ElementoCarrello elemento = new ElementoCarrello(
+                    d.getProdottoId(),
+                    d.getNome(),
+                    d.getPrezzoUnitario().toPlainString(),
+                    d.getQuantita(),
+                    d.getImmagine()
+            );
+
+            risultato.add(elemento);
+        }
+
+        return Optional.of(risultato);
     }
 
     // Eccezione per carrello vuoto o prodotto esaurito
