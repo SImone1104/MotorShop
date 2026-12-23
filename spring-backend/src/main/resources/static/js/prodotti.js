@@ -69,6 +69,10 @@ $(document).ready(function() { //garantisce che il codice venga eseguito solo do
             chiudiModale();
         }
     });
+
+    $.get("/carrello/quantita", function(totale) { //Recupera il contatore all'apertura della pagina
+        $('#cartCount').text(totale);
+    });
 });
 
 //Carica dinamicamente i prodotti tramite chiamata AJAX jQuery con GET /prodotti-xml?categoria=gomme
@@ -179,7 +183,7 @@ function mostraProdotti(lista) { // mi da direttamente per le immagini GET http:
                     <p><span class="badge-disponibilita ${badgeClasse}">${prodotto.disponibilita}</span></p>
                     <div class="product-buttons">
                         <button type="button" class="btn btn-secondary" onclick="apriModaleDettagli('${prodotto.id}')">Dettagli</button>
-                        <button type="button" class="btn" onclick="aggiungiAlCarrello('${prodotto.id}', '${escapeHtml(prodotto.nome)}')" ${bottoneCarrelloAttr}>
+                        <button type="button" class="btn" onclick="aggiungiAlCarrello('${prodotto.id}')" ${bottoneCarrelloAttr}>
                             ${testoBottoneCarrello}
                         </button>
                     </div>
@@ -216,8 +220,7 @@ function apriModaleDettagli(id) {
     if (isDisponibile) {
         $btnModal.prop('disabled', false).text('Aggiungi al carrello');
         $btnModal.off('click').on('click', function() { //per rimuovere eventuali vecchi listener agganciati ai prodotti aperti in precedenza.
-            aggiungiAlCarrello(prodotto.id, prodotto.nome);
-            chiudiModale();
+            aggiungiAlCarrello(prodotto.id);
         });
     } else {
         $btnModal.prop('disabled', true).text('Esaurito');
@@ -238,9 +241,37 @@ function chiudiModale() {
  * @param {string} id - ID del prodotto
  * @param {string} nome - Nome del prodotto
  */
-function aggiungiAlCarrello(id, nome) {
-    // Requisito Punto 3.8: Messaggio alert() con nome e id del prodotto selezionato
-    alert("Prodotto aggiunto al carrello!\n\nID Prodotto: " + id + "\nNome: " + nome);
+function aggiungiAlCarrello(id) {
+
+    $.ajax({
+        type: "POST",
+        url: "/carrello/aggiungi",
+
+        data: {
+            id: id
+        },
+
+        success: function(totale) {
+
+            $('#cartCount').text(totale);
+            chiudiModale();
+
+            const prodotto = prodottiAttuali.find(p => p.id === id);
+
+            alert(prodotto.nome+" è stato aggiunto al carrello")
+        },
+
+        error: function(xhr) {
+
+            if (xhr.status === 404) {
+                alert("Prodotto non trovato.");
+            } else if (xhr.status === 409) {
+                alert("Prodotto esaurito.");
+            } else {
+                alert("Impossibile aggiungere il prodotto. Riprova.");
+            }
+        }
+    });
 }
 
 /**

@@ -5,6 +5,9 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import javax.xml.stream.XMLStreamException;
+import java.io.StringReader;
+import org.springframework.util.xml.StaxUtils;
 
 import java.time.Duration;
 
@@ -38,5 +41,52 @@ public class CatalogoClient {
                 .retrieve()
                 .toEntity(byte[].class)//Per recuperare l'intera risposta HTTP
                 .block(Duration.ofSeconds(10));
+    }
+
+    public String prodotto(Integer id){ //recupera il singolo prodotto per id
+        return webClient.get()
+                .uri(uri -> uri.path("/prodotto-xml")
+                        .queryParam("id", id)
+                        .build())
+                .accept(MediaType.APPLICATION_XML)
+                .retrieve()
+                .bodyToMono(String.class)
+                .block(Duration.ofSeconds(10));
+    }
+
+    public boolean disponibile(Integer id) throws XMLStreamException {
+
+        String xml = prodotto(id);
+
+        if (xml == null) {
+            throw new XMLStreamException("Risposta vuota");
+        }
+
+        var reader = StaxUtils.createDefensiveInputFactory()
+                .createXMLStreamReader(new StringReader(xml));
+
+        try {
+            while (reader.hasNext()) {
+
+                reader.next();
+
+                if (reader.isStartElement()
+                        && reader.getLocalName().equals("disponibilita")) {
+
+                    String disponibilita = reader.getElementText().trim();
+
+                    if (disponibilita.equalsIgnoreCase("Disponibile")) {
+                        return true;
+                    } else {
+                        return false;
+                    }
+                }
+            }
+
+            throw new XMLStreamException("Disponibilità mancante");
+
+        } finally {
+            reader.close();
+        }
     }
 }
