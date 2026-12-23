@@ -12,7 +12,7 @@ import javax.xml.stream.XMLStreamException;
 @Service
 public class CarrelloService {
 
-    private static final Long UTENTE_ID = 1L; //in seguito sostituito con quello dell'utente autenticato
+    static final Long UTENTE_ID = 1L; //in seguito sostituito con quello dell'utente autenticato
 
     private final CarrelloRepository repository;
     private final CatalogoClient catalogo;

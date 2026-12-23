@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>MotorShop - Ordine confermato</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a href="/index.html">
+        <img src="/immagini/logo.jpg"
+             alt="MotorShop"
+             class="logo-img">
+    </a>
+
+</header>
+
+<main class="cart-page">
+
+    <h1>Ordine confermato</h1>
+
+    <p>Grazie per il tuo acquisto!</p>
+
+    <p>
+        Numero ordine
+        <strong th:text="${ordine.id}"></strong>
+    </p>
+
+    <p>
+        Totale
+        <strong th:text="${ordine.totale} + ' €'"></strong>
+    </p>
+
+    <a class="btn" href="/index.html">
+        Torna al catalogo
+    </a>
+
+</main>
+
+</body>
+</html>

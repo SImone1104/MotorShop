@@ -10,11 +10,39 @@ $(document).ready(function() {
 
     // Evento sul pulsante di checkout
     $('#btnCheckout').on('click', function() {
-        if (articoliCarrello.length === 0) {
-            alert("Il carrello è vuoto!");
-        } else {
-            alert("Grazie per l'ordine! Questa è una simulazione didattica.");
-        }
+
+        const controlli = $('#cartContainer :input, #btnCheckout');
+
+        controlli.prop('disabled', true);
+
+        $('#btnCheckout').text('Invio ordine...');
+
+        $.ajax({
+
+            type: "POST",
+            url: "/ordini/checkout",
+
+            success: function(id) {
+
+                window.location.replace("/ordini/conferma/" + id); //seconda req http get
+            },
+
+            error: function(xhr) {
+
+                controlli.prop('disabled', false);
+
+                $('#btnCheckout').text("Procedi all'ordine");
+
+                if (xhr.status === 409 || xhr.status === 502) {
+
+                    alert(xhr.responseText);
+
+                } else {
+
+                    alert("Conferma non ricevuta. Controlla il carrello prima di riprovare.");
+                }
+            }
+        });
     });
 });
 
