@@ -5,6 +5,9 @@ import com.mongodb.MongoWriteException;
 import com.mongodb.client.MongoCollection;
 import org.bson.Document;
 import org.bson.types.Decimal128;
+import com.mongodb.client.model.Aggregates;
+import com.mongodb.client.model.Filters;
+import java.util.Arrays;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,8 +24,16 @@ public class ProdottoRepository {
     }
 
     public List<Prodotto> trovaPerCategoria(String categoria) {
-        return collezione().find(new Document("categoria", categoria))
-                .map(this::leggiProdotto)
+
+        return collezione().aggregate(Arrays.asList(
+
+                        // Seleziona i prodotti della categoria
+                        Aggregates.match(Filters.eq("categoria", categoria)),
+
+                        // Estrae casualmente fino a 5 prodotti
+                        Aggregates.sample(5)
+
+                )).map(this::leggiProdotto)
                 .into(new ArrayList<Prodotto>());
     }
 

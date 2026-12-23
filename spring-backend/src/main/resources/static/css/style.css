@@ -499,8 +499,15 @@ select:focus {
 }
 /* Storico ordini */
 
+.ordini-page {
+    width: 100%;
+    overflow-x: auto;
+}
+
 .tabella-ordini {
     width: 100%;
+    min-width: 800px;
+    table-layout: fixed;
     border-collapse: collapse;
     background-color: white;
     margin: 25px 0;
