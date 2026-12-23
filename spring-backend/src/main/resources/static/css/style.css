@@ -537,7 +537,7 @@ select:focus {
    Piè di Pagina (Footer)
    -------------------------------------------------------------------------- */
 .footer {
-    margin-top: 0px;
+    margin-top: auto;
     padding: 25px;
     border-top: 4px solid #d97706;
     background-color: #163b65;

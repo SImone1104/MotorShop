@@ -71,7 +71,8 @@ input[readonly] {
 }
 
 /* Pulsanti */
-button {
+button,
+.barra-azioni > a {
     padding: 10px 16px;
     border: 1px solid #a95804;
     border-radius: 4px;
@@ -79,6 +80,7 @@ button {
     color: white;
     font: inherit;
     font-weight: bold;
+    text-decoration: none;
     cursor: pointer;
 }
 
@@ -86,16 +88,20 @@ button:hover {
     background-color: #a95804;
 }
 
-.secondario {
+.secondario,
+.barra-azioni > a {
     background-color: #163b65;
     border-color: #0f2a4a;
 }
 
-.secondario:hover {
+.secondario:hover,
+.barra-azioni > a:hover {
     background-color: #0f2a4a;
 }
+
 .barra-azioni {
     display: flex;
+    justify-content: space-between;
     align-items: center;
     gap: 20px;
 }
