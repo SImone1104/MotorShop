@@ -9,24 +9,31 @@ let prodottiAttuali = [];
 // Esecuzione al caricamento completo del DOM
 $(document).ready(function() { //garantisce che il codice venga eseguito solo dopo che la pagina sia stata caricata
 
-    // 1. Caricamento iniziale della prima categoria (es. Caschi)
-    const categoriaIniziale = $('#categoryFilter').val() || 'xml/caschi.xml'; //Legge il valore iniziale del menu a tendina e avvia la prima chiamata AJAX.
+    // 1. Caricamento iniziale
+    const categoriaIniziale = $('#categoryFilter').val() || 'caschi';
+
     caricaProdottiXML(categoriaIniziale);
 
-    // 2. Evento modifica della categoria dalla <select>
-    $('#categoryFilter').on('change', function() { //<3.2 ass1 start>
-        const fileXml = $(this).val();
-        sincronizzaSidebar(fileXml);
-        caricaProdottiXML(fileXml);
+// 2. Cambio categoria dal menu a tendina
+    $('#categoryFilter').on('change', function() {
+
+        const categoria = $(this).val();
+
+        sincronizzaSidebar(categoria);
+        caricaProdottiXML(categoria);
     });
 
-    // 3. Evento click sui link della sidebar
+// 3. Cambio categoria dalla sidebar
     $('#sidebarCategories a').on('click', function(e) {
-        e.preventDefault(); //per evitare che la pagina si ricarichi
-        const fileXml = $(this).data('xml'); //legge il valore dell'attributo personalizzato
-        $('#categoryFilter').val(fileXml); //nel tendina inserisce il nuovo valore
-        sincronizzaSidebar(fileXml);
-        caricaProdottiXML(fileXml);
+
+        e.preventDefault();
+
+        const categoria = $(this).data('categoria');
+
+        $('#categoryFilter').val(categoria);
+
+        sincronizzaSidebar(categoria);
+        caricaProdottiXML(categoria);
     });
 
     // 4. Ricerca in tempo reale durante la digitazione
@@ -64,14 +71,14 @@ $(document).ready(function() { //garantisce che il codice venga eseguito solo do
     });
 });
 
-/**
- * Carica dinamicamente i prodotti tramite chiamata AJAX jQuery dal file XML indicato
- * @param {string} fileXml - Percorso del file XML da leggere
- */
-function caricaProdottiXML(fileXml) {
+//Carica dinamicamente i prodotti tramite chiamata AJAX jQuery con GET /prodotti-xml?categoria=gomme
+function caricaProdottiXML(categoria) {
     $.ajax({
         type: "GET",
-        url: fileXml,
+        url: "/prodotti-xml",
+        data: {
+            categoria: categoria //La proprietà data permette a jQuery di costruire automaticamente la query string ?categoria=caschi
+        },
         dataType: "xml", //interpreta il testo direttamente come xml
         success: function(xml) { //funzione che scatta solo col successo 200ok
             prodottiAttuali = []; // Resetta l'array locale per cancellare i prodotti della categ precedente
@@ -100,7 +107,7 @@ function caricaProdottiXML(fileXml) {
             aggiornaVistaProdotti();
         },
         error: function(xhr, status, error) {
-            console.error("Errore durante il caricamento del file XML:", fileXml, error);
+            console.error("Errore caricamento categoria:", categoria, error);
             $('#products').html('<p style="color: #f87171; text-align: center;">Impossibile caricare i prodotti della categoria selezionata.</p>');
         }
     });
@@ -142,7 +149,7 @@ function aggiornaVistaProdotti() {
  * Genera l'HTML per le schede dei prodotti e lo inserisce nella pagina
  * @param {Array} lista - Array dei prodotti da visualizzare
  */
-function mostraProdotti(lista) {
+function mostraProdotti(lista) { // mi da direttamente per le immagini GET http://localhost:8080/immagini/caschi/casco-carbonio.jpg
     const $container = $('#products'); //seleziona la griglia html dove vengono inseriti i prodotti
     const $noResults = $('#noResults'); //il blocco html per mostrare il mex nessun prodotto
 
